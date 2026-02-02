@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Gallery Comments</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+  </head>
+  <body>
+    <h1>Sculpture X 2026</h1>
+    <h2>The Fake</h2>
+    <div id="comment-container"></div>
+
+    <script>
+      const scriptUrl =
+        "https://script.google.com/macros/s/AKfycbwbstDyFGdeTzTBRDjehosjvHl3KO0QvTL6UNVmwrfvvkXSzIhO0Unu8CDz6yOb8TUf/exec";
+      const displayedComments = new Set();
+
+      async function updateComments() {
+        try {
+          // We add a timestamp to the URL to prevent the browser from caching old data
+          const response = await fetch(
+            scriptUrl + "?nocache=" + new Date().getTime(),
+          );
+          const rows = await response.json();
+
+          const container = document.getElementById("comment-container");
+
+          // Process newest entries first
+          rows.forEach((row) => {
+            const id = row["Timestamp"];
+            const artwork = row["You're commenting on:"];
+            const comment = row["What is your comment about the artwork?"];
+            const name = row["What is your name?"];
+            const university = row["What university do you represent?"];
+            // const isApproved = row["Approved"];
+
+            if (id && comment && !displayedComments.has(id)) {
+              // if (isApproved === true) {
+              const card = document.createElement("div");
+              card.className = "comment-card";
+              card.style.opacity = "0"; // Start invisible for animation
+              card.innerHTML = `<div class="comment-meta">${name} • ${university}</div><div class="comment-card-bubble"><strong>Commenting on "${artwork}"</strong><p>${comment}</div></p>`;
+
+              container.prepend(card);
+
+              // Trigger a smooth slide/fade in
+              setTimeout(() => {
+                card.style.opacity = "1";
+                card.style.transition = "all 0.5s ease";
+              }, 100);
+
+              displayedComments.add(id);
+              // }
+            }
+          });
+        } catch (e) {
+          console.error("Fetch error:", e);
+        }
+      }
+
+      setInterval(updateComments, 3000); // Check every 3 seconds
+      updateComments();
+    </script>
+  </body>
+</html>
